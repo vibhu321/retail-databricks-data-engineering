@@ -6,9 +6,9 @@
 
 ## Current project status
 
-- Current phase: Phase 5 Databricks operations evidence
-- Completed: Environment verification, Bronze ingestion/replay tests, Phase 2–4 implementation, Databricks validation of Silver/quarantine/SCD2/replay/Gold reconciliation and all four Gold SQL statements, and GitHub Actions tests
-- Pending: Run the latest audited Silver incrementally, rebuild Gold, and run the Phase 5 operations notebook to capture audit, physical-plan, and Delta file metrics
+- Current phase: All planned project phases complete
+- Completed: Environment verification, Bronze ingestion/replay tests, Phase 2–4 implementation and Databricks verification, all four Gold SQL statements, GitHub Actions tests, and Phase 5 Databricks audit/physical-plan/Delta-file evidence
+- Pending: None for the planned project scope
 - Platform: Databricks Free Edition
 - Spark version: 4.2.0
 - Catalog: workspace
@@ -22,14 +22,14 @@
 - [x] Phase 2 — Silver transformations and data quality
 - [x] Phase 3 — Incremental processing and SCD Type 2
 - [x] Phase 4 — Gold analytics (metrics reconciled in Databricks; SQL examples passed CI)
-- [ ] Phase 5 — Testing, optimization and operations (automated tests/audit passed; runtime plan/layout capture pending)
+- [x] Phase 5 — Testing, optimization and operations
 - [x] Phase 6 — Optional Azure integration and CI/CD design documented; no Azure deployment claimed
 - [x] Phase 7 — GitHub and resume packaging (implementation, CI evidence, and walkthrough pushed)
 
-**Current phase:** Phase 5 Databricks operations evidence
+**Current phase:** Project complete
 **Last updated:** 2026-12-30  
-**Current blocker:** The latest-source `03_incremental_scd2` command remains in `Waiting`/`Cancelling` with no new output. The latest audited Silver run, Gold rebuild, and Phase 5 physical-plan/file-layout capture are therefore unverified. Azure deployment requires an authorized Azure subscription/workspace; this optional extension is documentation-only.
-**Next task:** Resolve the Databricks notebook session, run incremental Silver and Gold from the latest source, then run `notebooks/06_phase5_operations.py`. Do not rerun Bronze.
+**Current blocker:** None for the planned project scope. Azure deployment remains an optional, documentation-only extension because no Azure subscription/workspace was provisioned.
+**Next task:** None required. The source commit pin in the Databricks notebook fallbacks should be advanced when the pipeline implementation changes.
 
 ## Detailed task tracker
 
@@ -66,8 +66,8 @@
 | P5-02 | Add reconciliation checks      | Counts and totals compared                       | Done        |
 | P5-03 | Add audit logging              | Run status, counts and timestamps captured       | Done        |
 | P5-04 | Add failure handling           | Errors recorded safely and original exceptions surfaced | Done |
-| P5-05 | Inspect Spark plans            | Product join/aggregation plan captured in Databricks | In progress |
-| P5-06 | Evaluate file layout           | Delta file sizes/counts measured; no premature optimization | In progress |
+| P5-05 | Inspect Spark plans            | Product join/aggregation plan captured in Databricks | Done        |
+| P5-06 | Evaluate file layout           | Delta file sizes/counts measured; no premature optimization | Done        |
 | P6-01 | Document ADLS Gen2 integration | Storage layout and access method documented      | Done        |
 | P6-02 | Document ADF orchestration     | Parameters and dependencies documented           | Done        |
 | P6-03 | Document Azure DevOps CI/CD    | Validation and gated deployment flow documented | Done        |
@@ -92,6 +92,7 @@
 | 2026-12-30 | GitHub Actions validation | Ran the complete test suite on Python 3.10 and Java 17 | Passed: 11 tests in 87.20 seconds, including Bronze replay, Silver transformations, SCD2, audit success/failure, and all four Gold SQL examples. Workflow run `52722832458`. | Run Phase 5 operations notebook |
 | 2026-12-30 | Databricks SQL Editor verification | Ran all four statements from `sql/gold_metrics.sql` on the Serverless Starter Warehouse | All four statements completed successfully in saved query `Gold metrics verification - 2026-12-30` (query ID `2530681920436825`). Result rows: daily sales 7, customer metrics 4, product performance 6, order-status distribution 7. Currency totals remained USD 125.48, GBP 69.98, CAD 34.00, EUR 59.90. | Run latest audited Silver incrementally and rebuild Gold |
 | 2026-12-30 | Latest-source notebook attempt | Updated the Databricks `03_incremental_scd2` cell to load the pinned `c904fcb5a699ba3c574ba49cfa5ee1cea14d9290` source archive and attempted incremental Silver | No new pipeline result was produced; the cell remained `Waiting` and then `Cancelling`. Gold rebuild and `06_phase5_operations.py` were not run. No new audit, file-layout, or plan metrics are claimed. | Resolve notebook session; run Silver, Gold, and Phase 5 operations |
+| 2026-12-30 | Latest-source Silver, Gold, and Phase 5 run | Restarted the notebook session, replaced the indentation-prone pasted cell with a single-line `exec(...)` wrapper, and ran only incremental Silver, Gold, and `06_phase5_operations.py` on Serverless CPU | Passed. Silver run `379832fb-3fa0-4a6d-9d41-d73f820ea575` used pinned source `cb35124801cdb30f8882fa69a8c3da08dc13be13` (`incremental`, input rows 10, output rows 7); Gold run `69a86ece-1f83-4dd3-baca-f9a30030cedb` (`full`, input rows 20, output rows 17). Latest audit rows show both `SUCCESS`. Gold outputs: daily 7, customer 4, product 6. Currency totals: CAD 34.00, EUR 59.90, GBP 69.98, USD 125.48. File layout (all one file): Silver customers 6 rows/4,468 B; products 6/4,163 B; orders 7/4,499 B; payments 7/4,515 B; order items 7/4,125 B; order quarantine 1/4,646 B; customer dimension 6/5,172 B; daily Gold 7/2,560 B; customer Gold 4/2,119 B; product Gold 6/2,359 B. Formatted product plan was captured: Photon-supported, with two Photon broadcast hash joins and Photon aggregation/shuffle stages. Bronze was not rerun. Unity Catalog Serverless did not support random-access ZIP writes to the Volume and rejected `dbutils.fs.cp` from `/tmp`; pinned source was extracted locally under `/tmp` for this session. | Keep the local notebook loaders aligned with the verified Serverless-compatible staging path |
 
 ## Decisions and blockers
 
@@ -99,6 +100,7 @@
 | ---------- | ------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | 2026-12-30 | Local Java unavailable | Keep local environment unchanged; run Spark checks in Databricks or managed CI runners. |
 | 2026-12-30 | Azure deployment resources unavailable | Complete optional integration guidance only; do not claim ADLS/ADF deployment. |
+| 2026-12-30 | Unity Catalog Serverless restricts local-to-Volume staging | Download and safely extract the pinned source under `/tmp` for notebook execution; do not write ZIP files directly to the Volume or copy from unsupported local paths. |
 
 ## Evidence checklist
 
@@ -110,5 +112,6 @@
 - [x] Gold SQL statements executed in Databricks SQL Editor (daily 7, customer 4, product 6, status 7)
 - [x] Rerun/idempotency test
 - [x] GitHub Actions workflow run: 11 tests passed
+- [x] Latest-source Silver/Gold audit records, Delta file metrics, currency totals, and formatted product plan captured in Databricks
 - [x] Architecture diagram and Git commit history
 - [x] Databricks environment verification (Spark version and catalog)
