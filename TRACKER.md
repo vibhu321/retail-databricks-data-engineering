@@ -7,8 +7,8 @@
 ## Current project status
 
 - Current phase: Phase 5 Databricks operations evidence
-- Completed: Environment verification, Bronze ingestion/replay tests, Phase 2–4 implementation, Databricks validation of Silver/quarantine/SCD2/replay/Gold reconciliation, and GitHub Actions tests
-- Pending: Run the Phase 5 operations notebook in Databricks to capture physical plan and Delta file metrics; standalone Gold SQL passed Spark CI but not the Databricks SQL Editor
+- Completed: Environment verification, Bronze ingestion/replay tests, Phase 2–4 implementation, Databricks validation of Silver/quarantine/SCD2/replay/Gold reconciliation and all four Gold SQL statements, and GitHub Actions tests
+- Pending: Run the latest audited Silver incrementally, rebuild Gold, and run the Phase 5 operations notebook to capture audit, physical-plan, and Delta file metrics
 - Platform: Databricks Free Edition
 - Spark version: 4.2.0
 - Catalog: workspace
@@ -28,8 +28,8 @@
 
 **Current phase:** Phase 5 Databricks operations evidence
 **Last updated:** 2026-12-30  
-**Current blocker:** Databricks physical-plan/file-layout capture remains pending. Azure deployment requires an authorized Azure subscription/workspace; this optional extension is documentation-only.
-**Next task:** Import and run `notebooks/06_phase5_operations.py` after syncing the latest audited modules and rerunning Silver incrementally and Gold.
+**Current blocker:** The latest-source `03_incremental_scd2` command remains in `Waiting`/`Cancelling` with no new output. The latest audited Silver run, Gold rebuild, and Phase 5 physical-plan/file-layout capture are therefore unverified. Azure deployment requires an authorized Azure subscription/workspace; this optional extension is documentation-only.
+**Next task:** Resolve the Databricks notebook session, run incremental Silver and Gold from the latest source, then run `notebooks/06_phase5_operations.py`. Do not rerun Bronze.
 
 ## Detailed task tracker
 
@@ -90,6 +90,8 @@
 | 2026-12-30 | GitHub milestone 1 | Committed and pushed verified Bronze–Gold implementation and Databricks evidence | Commit `2c15723` pushed to `origin/main`; GitHub Actions workflow not yet present at that commit. | Add CI, run audit tests and push next milestone |
 | 2026-12-30 | Phase 5–7 implementation | Added Delta audit records, safe failure metadata, SQL execution tests, GitHub Actions and Azure Pipelines validation templates, and portfolio updates | CI and automated tests passed; the Databricks physical plan/file layout notebook is ready but has not yet been run. Azure deployment is not provisioned. | Run Databricks operations notebook |
 | 2026-12-30 | GitHub Actions validation | Ran the complete test suite on Python 3.10 and Java 17 | Passed: 11 tests in 87.20 seconds, including Bronze replay, Silver transformations, SCD2, audit success/failure, and all four Gold SQL examples. Workflow run `52722832458`. | Run Phase 5 operations notebook |
+| 2026-12-30 | Databricks SQL Editor verification | Ran all four statements from `sql/gold_metrics.sql` on the Serverless Starter Warehouse | All four statements completed successfully in saved query `Gold metrics verification - 2026-12-30` (query ID `2530681920436825`). Result rows: daily sales 7, customer metrics 4, product performance 6, order-status distribution 7. Currency totals remained USD 125.48, GBP 69.98, CAD 34.00, EUR 59.90. | Run latest audited Silver incrementally and rebuild Gold |
+| 2026-12-30 | Latest-source notebook attempt | Updated the Databricks `03_incremental_scd2` cell to load the pinned `c904fcb5a699ba3c574ba49cfa5ee1cea14d9290` source archive and attempted incremental Silver | No new pipeline result was produced; the cell remained `Waiting` and then `Cancelling`. Gold rebuild and `06_phase5_operations.py` were not run. No new audit, file-layout, or plan metrics are claimed. | Resolve notebook session; run Silver, Gold, and Phase 5 operations |
 
 ## Decisions and blockers
 
@@ -105,7 +107,7 @@
 - [x] Silver quality summary and quarantine example
 - [x] SCD Type 2 before/after example
 - [x] Gold SQL examples executed against test Delta tables in CI
-- [ ] Gold SQL results in Databricks SQL Editor
+- [x] Gold SQL statements executed in Databricks SQL Editor (daily 7, customer 4, product 6, status 7)
 - [x] Rerun/idempotency test
 - [x] GitHub Actions workflow run: 11 tests passed
 - [x] Architecture diagram and Git commit history
