@@ -1,0 +1,7 @@
+customer_id,first_name,last_name,email,city,country,updated_at
+C001,Aisha,Khan,aisha.khan@example.com,Delhi,India,2026-01-01T08:00:00Z
+C002,Noah,Smith,noah.smith@example.com,London,United Kingdom,2026-01-02T09:00:00Z
+C003,Maya,Patel,maya.patel@example.com,Austin,United States,2026-01-03T10:00:00Z
+C004,Liam,Chen,liam.chen@example.com,Toronto,Canada,2026-01-04T11:00:00Z
+C005,Sofia,Garcia,sofia.garcia@example.com,Madrid,Spain,2026-01-05T12:00:00Z
+C006,Ethan,Brown,ethan.brown@example.com,Sydney,Australia,2026-01-06T13:00:00Z

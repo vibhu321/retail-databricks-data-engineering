@@ -1,0 +1,7 @@
+product_id,product_name,category,unit_price,is_active,updated_at
+P001,Everyday Backpack,Accessories,49.99,true,2026-01-01T08:10:00Z
+P002,Wireless Mouse,Electronics,25.50,true,2026-01-01T08:15:00Z
+P003,Cotton T-Shirt,Apparel,19.99,true,2026-01-01T08:20:00Z
+P004,Insulated Bottle,Accessories,29.95,true,2026-01-01T08:25:00Z
+P005,Desk Lamp,Home,34.00,true,2026-01-01T08:30:00Z
+P006,Notebook Set,Stationery,12.75,true,2026-01-01T08:35:00Z

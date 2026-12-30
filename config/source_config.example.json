@@ -1,0 +1,47 @@
+{
+  "environment": "dev",
+  "catalog": "retail_dev",
+  "schema": "retail_lakehouse",
+  "sources": [
+    {
+      "name": "customers",
+      "file_name": "customers.csv",
+      "format": "csv",
+      "business_key": "customer_id",
+      "load_type": "full",
+      "watermark_column": "updated_at"
+    },
+    {
+      "name": "products",
+      "file_name": "products.csv",
+      "format": "csv",
+      "business_key": "product_id",
+      "load_type": "incremental",
+      "watermark_column": "updated_at"
+    },
+    {
+      "name": "orders",
+      "file_name": "orders.csv",
+      "format": "csv",
+      "business_key": "order_id",
+      "load_type": "incremental",
+      "watermark_column": "updated_at"
+    },
+    {
+      "name": "payments",
+      "file_name": "payments.csv",
+      "format": "csv",
+      "business_key": "payment_id",
+      "load_type": "incremental",
+      "watermark_column": "updated_at"
+    },
+    {
+      "name": "order_items",
+      "file_name": "order_items.csv",
+      "format": "csv",
+      "business_key": "order_item_id",
+      "load_type": "incremental",
+      "watermark_column": "updated_at"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+# 9. Testing Strategy
+
+## Test levels
+1. Unit tests for helper functions and transformation rules.
+2. Data quality tests for required fields, domains and uniqueness.
+3. Integration tests for source reads and Delta writes.
+4. Idempotency tests by running the same batch twice.
+5. Reconciliation tests across source, Silver and Gold.
+6. Failure tests for missing files, schema drift and malformed timestamps.
+
+## Minimum cases
+| Test | Input | Expected |
+|---|---|---|
+| Null order key | `order_id` null | Quarantined |
+| Duplicate order | Same key twice | One deterministic winner |
+| Negative total | `order_total=-5` | Quarantined unless documented refund |
+| Unknown status | `UNKNOWN` | Quarantined |
+| Unknown customer | Missing customer key | Referential check fails/quarantines |
+| Changed customer | City changes | SCD2 old row expires/new row inserted |
+| Same batch rerun | Reprocess same input | No duplicate target rows |
+| Late update | Older update arrives later | Defined policy applied |
+
+Capture test input, expected and actual output, and pass/fail. Screenshots alone are not repeatable tests.
