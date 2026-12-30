@@ -2,14 +2,16 @@
 
 ## Repository quality
 - [x] Clear repository name
-- [x] README has problem, architecture, stack and run instructions
-- [x] Architecture diagram readable
+- [x] README has project scope, architecture, stack, verified evidence and run instructions
+- [x] GitHub-rendered Medallion diagram distinguishes implemented components
+- [x] Phase 6 Azure target architecture is separated from deployed/verified components
 - [x] Data dictionary and metric definitions complete
 - [x] Code modular and consistently formatted
 - [x] No credentials or access tokens committed
 - [x] Synthetic sample data only
 - [x] Tests and Databricks results included
 - [x] Free Edition limitations documented
+- [x] CI scope and Azure deployment prerequisites documented
 - [x] Meaningful commit history
 
 ## Resume bullets

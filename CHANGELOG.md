@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 — Phase 6 architecture and portfolio presentation
+- Added a GitHub-rendered Medallion architecture diagram and a separate Azure target design.
+- Documented the Phase 6 data plane, orchestration contract, identity boundary, CI/CD gates, and deployment prerequisites.
+- Reworked the README around the implemented capabilities, verified Databricks evidence, test commands, and honest deployment scope.
+
 ## 0.5.0 — Auditing, CI and portfolio delivery
 - Added Delta run-audit records for Silver and Gold success/failure outcomes.
 - Added GitHub Actions and Azure Pipelines validation templates, plus executable Gold SQL tests.
