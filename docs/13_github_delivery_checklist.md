@@ -1,22 +1,22 @@
 # 13. GitHub and Resume Delivery Checklist
 
 ## Repository quality
-- [ ] Clear repository name and description
-- [ ] README has problem, architecture, stack and run instructions
-- [ ] Architecture diagram readable
-- [ ] Data dictionary and metric definitions complete
-- [ ] Code modular and consistently formatted
-- [ ] No credentials, tokens or personal data
-- [ ] Synthetic sample data only
-- [ ] Tests and evidence included
-- [ ] Free Edition limitations documented
-- [ ] Meaningful commit history
+- [x] Clear repository name
+- [x] README has problem, architecture, stack and run instructions
+- [x] Architecture diagram readable
+- [x] Data dictionary and metric definitions complete
+- [x] Code modular and consistently formatted
+- [x] No credentials or access tokens committed
+- [x] Synthetic sample data only
+- [x] Tests and Databricks results included
+- [x] Free Edition limitations documented
+- [x] Meaningful commit history
 
-## Resume bullet template
+## Resume bullets
 **Retail Data Engineering Platform | Azure Databricks, PySpark, Delta Lake, SQL**
-- Built a Medallion Architecture lakehouse to ingest and transform customer, product, order and payment datasets using PySpark and Delta Lake.
-- Implemented incremental processing, Delta MERGE, deduplication and SCD Type 2 customer history.
-- Developed Gold analytics tables for daily sales and customer behavior, with data quality checks and reconciliation.
-- Added pipeline audit logging, error handling and documented orchestration/CI-CD design.
+- Built a Databricks Medallion pipeline for five synthetic retail sources, with Bronze traceability, Silver validation/quarantine, and three reconciled Gold aggregates.
+- Implemented overlap-window Delta MERGE, persisted watermarks, deterministic SCD Type 2 customer history, and pipeline audit records.
+- Verified replay stability and zero-row-difference Gold reconciliation in Databricks; added automated Delta and standalone SQL tests.
+- Documented ADLS Gen2, ADF, and Azure DevOps integration as an optional design; no Azure deployment is claimed.
 
-Use only bullets supported by completed implementation. If ADF/ADLS was designed but not built, say “designed integration” rather than claiming implementation.
+Keep the final bullet phrased as a design unless the optional Azure resources are provisioned and the deployment is executed.

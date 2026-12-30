@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 — Auditing, CI and portfolio delivery
+- Added Delta run-audit records for Silver and Gold success/failure outcomes.
+- Added GitHub Actions and Azure Pipelines validation templates, plus executable Gold SQL tests.
+- Completed Azure integration guidance and project-specific interview/resume materials.
+
 ## 0.4.0 — Silver, incremental processing, SCD2 and Gold
 - Added typed validation, deterministic deduplication, referential checks and row-level quarantine for all five sources.
 - Added overlap-window Delta upserts, persisted watermarks and customer SCD Type 2 history.

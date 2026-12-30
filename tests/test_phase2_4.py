@@ -231,6 +231,8 @@ def test_silver_pipeline_audits_success_and_surfaces_failure(spark, monkeypatch)
     spark.sql(f"CREATE DATABASE {schema}")
     try:
         def successful_run(*args, **kwargs):
+            assert args[1] == "spark_catalog"
+            assert kwargs["run_id"] == "audit-success"
             return [
                 {
                     "dataset": "orders",
@@ -248,6 +250,8 @@ def test_silver_pipeline_audits_success_and_surfaces_failure(spark, monkeypatch)
         )
 
         def failed_run(*args, **kwargs):
+            assert args[1] == "spark_catalog"
+            assert kwargs["run_id"] == "audit-failure"
             raise ValueError("simulated failure")
 
         monkeypatch.setattr(silver_pipeline, "_run_silver_pipeline", failed_run)

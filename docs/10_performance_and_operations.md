@@ -32,3 +32,8 @@ add overhead or encode assumptions unsupported by this sample. Revisit after mea
 representative production-sized data. The product metric joins order items to orders and
 products; daily and customer metrics aggregate validated order headers, keeping currencies
 separate rather than combining unlike amounts.
+
+Run `notebooks/06_phase5_operations.py` after the latest audited Silver and Gold runs. It
+captures `DESCRIBE DETAIL` file/size metrics, recent audit rows, currency totals, and the
+formatted physical plan for the product metric. Until that notebook is executed in the
+workspace, those runtime file and plan measurements remain pending.
