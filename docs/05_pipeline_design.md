@@ -13,6 +13,8 @@
 
 ## Bronze metadata
 Retain source columns plus `ingestion_timestamp`, `source_file` and optionally `run_id`.
+Set `source_file` from the input path supplied to the reader; Unity Catalog does not support
+Spark's `input_file_name()` expression.
 
 ## Run audit fields
 Run ID, dataset, start/end timestamps, input/output counts, status and error message.
@@ -24,3 +26,23 @@ Persist the watermark only after the target write succeeds. Consider equal times
 
 ## Idempotency
 Reprocessing the same input must not create duplicate business records. Test this with repeated runs.
+
+## Bronze replay behavior
+Bronze ingestion is append-oriented to preserve source traceability. Reprocessing the same file may
+add another bronze copy, so it must not be interpreted as a business-row rerun. Silver processing
+must deduplicate on documented business keys and retain `run_id` for traceability.
+
+## Silver and incremental execution
+Run `notebooks/02_silver_quality.py` once to initialize the isolated Silver and quarantine tables,
+the customer SCD2 dimension, and source watermarks from the complete Bronze snapshots. It writes
+only `_starter` tables. Use `notebooks/03_incremental_scd2.py` afterward; it reads a one-day overlap,
+deduplicates source changes, merges by business key, and advances each dataset watermark after its
+Silver, quarantine, and customer-history writes succeed.
+
+Invalid rows retain all source columns and a semicolon-separated rejection reason in the matching
+`quarantine_<dataset>_starter` table. Replaying a Bronze run does not duplicate quarantine rows.
+Watermarks are stored in `pipeline_watermarks_starter`. A failed target write does not advance that
+dataset's watermark, so a later run can safely retry.
+
+The `full` mode replaces only the project's `_starter` outputs, including customer history. Use it
+for initial setup or a deliberate rebuild; use incremental mode to preserve SCD2 history.

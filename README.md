@@ -38,16 +38,16 @@ Databricks SQL / Power BI
 
 ## Build sequence
 1. Read business requirements, architecture and setup docs.
-2. Prepare small synthetic customers, products, orders and payments CSV files.
-3. Implement Bronze ingestion and source metadata.
-4. Build Silver cleansing, validation, deduplication and quarantine.
-5. Add incremental loading, Delta MERGE and SCD Type 2.
-6. Build Gold metrics and Databricks SQL queries.
+2. Prepare the five synthetic customers, products, orders, order-items and payments CSV files.
+3. Run [`notebooks/01_bronze_ingestion.py`](notebooks/01_bronze_ingestion.py) in the Databricks Git folder to append the five CSV sources to isolated `bronze_*_starter` Delta tables with source metadata.
+4. Run [`notebooks/02_silver_quality.py`](notebooks/02_silver_quality.py) once to initialize typed, deduplicated Silver tables, quarantine outputs, watermarks and the customer SCD2 dimension.
+5. Run [`notebooks/03_incremental_scd2.py`](notebooks/03_incremental_scd2.py) for subsequent overlap-window loads and idempotent Delta MERGE processing.
+6. Run [`notebooks/04_gold_analytics.py`](notebooks/04_gold_analytics.py) to rebuild currency-aware daily sales, customer, and product metrics.
 7. Add tests, audit logging, operational guidance and optional Azure integration.
 8. Update `TRACKER.md` after each work session.
 
 ## Portfolio definition of done
-- All four sources have documented contracts.
+- All five sources have documented contracts.
 - Bronze ingestion preserves source traceability.
 - Silver quality checks and quarantine work.
 - Incremental reruns do not create duplicate business records.

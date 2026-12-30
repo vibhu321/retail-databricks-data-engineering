@@ -1,12 +1,13 @@
 {
   "environment": "dev",
-  "catalog": "retail_dev",
+  "catalog": "workspace",
   "schema": "retail_lakehouse",
   "sources": [
     {
       "name": "customers",
       "file_name": "customers.csv",
       "format": "csv",
+      "required_columns": ["customer_id", "updated_at"],
       "business_key": "customer_id",
       "load_type": "full",
       "watermark_column": "updated_at"
@@ -15,6 +16,7 @@
       "name": "products",
       "file_name": "products.csv",
       "format": "csv",
+      "required_columns": ["product_id", "product_name", "unit_price", "is_active", "updated_at"],
       "business_key": "product_id",
       "load_type": "incremental",
       "watermark_column": "updated_at"
@@ -23,6 +25,7 @@
       "name": "orders",
       "file_name": "orders.csv",
       "format": "csv",
+      "required_columns": ["order_id", "customer_id", "order_timestamp", "order_status", "currency", "order_total", "updated_at"],
       "business_key": "order_id",
       "load_type": "incremental",
       "watermark_column": "updated_at"
@@ -31,6 +34,7 @@
       "name": "payments",
       "file_name": "payments.csv",
       "format": "csv",
+      "required_columns": ["payment_id", "order_id", "payment_timestamp", "payment_status", "payment_amount", "updated_at"],
       "business_key": "payment_id",
       "load_type": "incremental",
       "watermark_column": "updated_at"
@@ -39,6 +43,7 @@
       "name": "order_items",
       "file_name": "order_items.csv",
       "format": "csv",
+      "required_columns": ["order_item_id", "order_id", "product_id", "quantity", "unit_price", "updated_at"],
       "business_key": "order_item_id",
       "load_type": "incremental",
       "watermark_column": "updated_at"

@@ -26,7 +26,15 @@ valid_orders = orders_df.filter(valid_condition)
 invalid_orders = orders_df.filter(~valid_condition)
 ```
 
-For multiple rejection reasons, create explicit reason columns rather than a single boolean.
+The Silver transforms cast types and normalize strings before applying row-level checks. Each
+quarantined record receives every failed rule as a semicolon-separated `rejection_reason`, including
+missing keys, malformed timestamps or amounts, invalid status/currency values, and orphan references.
+Duplicate business keys are resolved by latest `updated_at`, then latest Bronze ingestion timestamp,
+run ID, and a stable payload hash.
+
+The same checks are applied to customers, products, orders, payments, and order items. Orders must
+reference a cleaned customer; payments must reference a cleaned order; order items must reference a
+cleaned order and product.
 
 ## Error strategy
 - Fail fast for missing required columns or inaccessible paths.

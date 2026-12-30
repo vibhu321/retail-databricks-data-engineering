@@ -18,6 +18,24 @@ print("Spark version:", spark.version)
 print("Project setup check passed")
 ```
 
+## Run Bronze ingestion
+1. Open the project as a Databricks Git folder and attach compute.
+2. Upload `customers.csv`, `products.csv`, `orders.csv`, `order_items.csv` and
+   `payments.csv` to a workspace-supported location, such as a Unity Catalog volume.
+3. Open and run `notebooks/01_bronze_ingestion.py`.
+4. Set `source_directory` to the directory containing the CSVs (for example,
+   `/Volumes/workspace/retail_lakehouse/source_data`) and confirm the target catalog
+   and schema widgets point to the existing project schema.
+5. Review the output counts and verify the resulting `bronze_customers_starter`,
+   `bronze_products_starter`, `bronze_orders_starter`, `bronze_order_items_starter`
+   and `bronze_payments_starter` tables. The `_starter` suffix keeps this project's
+   tables separate from any pre-existing Bronze tables. Re-running appends another
+   snapshot with a new run ID by default.
+
+The notebook imports the shared helper from `src/`; run it from the project Git
+folder, not as a standalone workspace copy. Bronze tables are append-oriented, so
+replay behavior is intentionally not business-row idempotency.
+
 ## Free Edition guidance
 - Start with managed Delta tables and workspace-supported storage.
 - Do not assume external ADLS Gen2 paths, credentials or external locations are available.

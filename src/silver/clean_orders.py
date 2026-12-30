@@ -1,14 +1,24 @@
 """Clean and validate Bronze orders."""
+from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
-from pyspark.sql.window import Window
-from src.common.validation import require_columns, split_valid_invalid
+
+from src.common.validation import deduplicate_by_key, require_columns, split_by_rules
 
 REQUIRED_COLUMNS = [
-    "order_id", "customer_id", "order_timestamp", "order_status",
-    "currency", "order_total", "updated_at",
+    "order_id",
+    "customer_id",
+    "order_timestamp",
+    "order_status",
+    "currency",
+    "order_total",
+    "updated_at",
 ]
 
-def transform_orders(bronze_orders_df):
+
+def transform_orders(
+    bronze_orders_df: DataFrame,
+    valid_customers_df: DataFrame | None = None,
+) -> tuple[DataFrame, DataFrame]:
     require_columns(bronze_orders_df, REQUIRED_COLUMNS)
 
     typed_df = (
@@ -22,35 +32,42 @@ def transform_orders(bronze_orders_df):
         .withColumn("currency", F.upper(F.trim(F.col("currency"))))
     )
 
+    if valid_customers_df is not None:
+        customer_keys = (
+            valid_customers_df
+            .select("customer_id")
+            .distinct()
+            .withColumn("_customer_exists", F.lit(True))
+        )
+        typed_df = typed_df.join(customer_keys, on="customer_id", how="left")
+
     allowed_statuses = ["CREATED", "PAID", "SHIPPED", "COMPLETED", "CANCELLED"]
-    valid_condition = (
-        F.col("order_id").isNotNull()
-        & (F.col("order_id") != "")
-        & F.col("customer_id").isNotNull()
-        & F.col("order_timestamp").isNotNull()
-        & F.col("updated_at").isNotNull()
-        & F.col("order_total").isNotNull()
-        & (F.col("order_total") >= 0)
-        & F.col("order_status").isin(allowed_statuses)
-        & F.col("currency").isNotNull()
-    )
+    rules = [
+        (
+            F.col("order_id").isNotNull() & (F.col("order_id") != ""),
+            "Missing order_id",
+        ),
+        (
+            F.col("customer_id").isNotNull() & (F.col("customer_id") != ""),
+            "Missing customer_id",
+        ),
+        (F.col("order_timestamp").isNotNull(), "Invalid or missing order_timestamp"),
+        (F.col("updated_at").isNotNull(), "Invalid or missing updated_at"),
+        (F.col("order_total").isNotNull(), "Invalid or missing order_total"),
+        (F.col("order_total") >= 0, "Negative order_total"),
+        (F.col("order_status").isin(allowed_statuses), "Invalid order_status"),
+        (
+            F.col("currency").isNotNull() & (F.length("currency") == 3),
+            "Invalid currency code",
+        ),
+    ]
+    if valid_customers_df is not None:
+        rules.append((F.col("_customer_exists").isNotNull(), "Unknown customer_id"))
 
-    valid_df, invalid_df = split_valid_invalid(typed_df, valid_condition)
-
-    # For equal updated_at values, add a stable source sequence as tie-breaker.
-    dedupe_window = Window.partitionBy("order_id").orderBy(F.col("updated_at").desc())
-    clean_df = (
-        valid_df
-        .withColumn("_row_number", F.row_number().over(dedupe_window))
-        .filter(F.col("_row_number") == 1)
-        .drop("_row_number")
-    )
-
-    quarantine_df = invalid_df.withColumn(
-        "rejection_reason", F.lit("Failed one or more order validation rules")
-    )
+    valid_df, quarantine_df = split_by_rules(typed_df, rules)
+    clean_df = deduplicate_by_key(valid_df, ["order_id"])
+    if "_customer_exists" in clean_df.columns:
+        clean_df = clean_df.drop("_customer_exists")
+    if "_customer_exists" in quarantine_df.columns:
+        quarantine_df = quarantine_df.drop("_customer_exists")
     return clean_df, quarantine_df
-
-# Example:
-# bronze = spark.table("<catalog>.<schema>.bronze_orders")
-# clean, quarantine = transform_orders(bronze)

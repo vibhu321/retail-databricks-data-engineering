@@ -40,5 +40,8 @@ Use lowercase `snake_case`, e.g. `bronze_orders`, `silver_orders`, `dim_customer
 
 Choose a catalog/schema convention supported by your workspace. A single project schema with layer prefixes is acceptable for the Free Edition build.
 
+The starter implementation appends `_starter` to all Silver, quarantine, watermark,
+dimension, and Gold table names to avoid replacing unrelated workspace tables.
+
 ## Design principles
 Separate ingestion and transformation; make writes idempotent where possible; never silently discard invalid data; document keys/watermarks/deduplication; measure before optimizing.

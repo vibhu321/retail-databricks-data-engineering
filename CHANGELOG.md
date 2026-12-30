@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 — Silver, incremental processing, SCD2 and Gold
+- Added typed validation, deterministic deduplication, referential checks and row-level quarantine for all five sources.
+- Added overlap-window Delta upserts, persisted watermarks and customer SCD Type 2 history.
+- Added daily sales, customer, and currency-aware product aggregates with Databricks notebooks and SQL.
+- Added focused transformation, merge, SCD2, and metric tests.
+
+## 0.3.0 — Bronze ingestion implementation
+- Added reusable CSV-to-Bronze ingestion with required-column validation.
+- Added source file, ingestion timestamp and run identifier metadata.
+- Added local pytest coverage for metadata and replay behavior.
+- Documented append-oriented Bronze replay semantics.
+
 ## 0.2.0 — Synthetic data and source configuration
 - Added synthetic customers, products, orders, order items and payments CSV files.
 - Included controlled bad references and negative order totals for quarantine testing.
