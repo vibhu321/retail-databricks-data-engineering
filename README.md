@@ -68,7 +68,7 @@ Latest-source Databricks runs on **2026-12-30**:
 | Silver | Incremental | `SUCCESS` | 10 | 7 | `379832fb-3fa0-4a6d-9d41-d73f820ea575` |
 | Gold | Full rebuild | `SUCCESS` | 20 | 17 | `69a86ece-1f83-4dd3-baca-f9a30030cedb` |
 
-Gold produced **7** daily-sales rows, **4** customer-metric rows, and **6** product-performance rows. Verified currency totals were CAD 34.00, EUR 59.90, GBP 69.98, and USD 125.48. The Phase 5 run captured file counts and sizes and a Photon-supported product plan with two broadcast hash joins. Detailed counts, audit evidence, and limitations are in [TRACKER.md](TRACKER.md).
+Gold produced **7** daily-sales rows, **4** customer-metric rows, and **6** product-performance rows. Verified currency totals were CAD 34.00, EUR 59.90, GBP 69.98, and USD 125.48. The Phase 5 run captured file counts and sizes and a Photon-supported product plan with two broadcast hash joins. The verification logic is available in [`notebooks/05_phase24_verification.py`](notebooks/05_phase24_verification.py) and [`notebooks/06_phase5_operations.py`](notebooks/06_phase5_operations.py).
 
 ## Run locally
 
@@ -92,7 +92,7 @@ The [GitHub Actions workflow](.github/workflows/tests.yml) provisions Python and
 7. Run `notebooks/06_phase5_operations.py` for audit, Delta file-layout, currency, and physical-plan evidence.
 8. Run the examples in [`sql/gold_metrics.sql`](sql/gold_metrics.sql) after the Gold tables exist.
 
-Notebook source-loading notes and Unity Catalog Serverless constraints are documented in the tracker. Use the `_starter` namespace so examples do not overwrite unrelated workspace tables.
+Use the `_starter` namespace so examples do not overwrite unrelated workspace tables.
 
 ## Repository map
 
@@ -129,5 +129,3 @@ Notebook source-loading notes and Unity Catalog Serverless constraints are docum
 - [Testing strategy](docs/09_testing_strategy.md)
 - [Performance and operations](docs/10_performance_and_operations.md)
 - [Phase 6 Azure integration design](docs/11_azure_integration.md)
-- [Interview walkthrough](docs/12_interview_prep.md)
-- [Project tracker and execution evidence](TRACKER.md)

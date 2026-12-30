@@ -26,6 +26,6 @@ The suite covers Bronze append replay, Silver validation/quarantine, incremental
 SCD2 corrections, Gold calculations, audit success/failure, and execution of the standalone
 Gold SQL examples against test Delta tables.
 
-The Databricks verification notebook records the observed row counts and reconciliation
-results in `TRACKER.md`. Keep the notebook assertions and automated tests as the repeatable
-evidence; screenshots are supplementary.
+Databricks run results are summarized in the [README execution snapshot](../README.md#verified-execution-snapshot).
+Repeatable assertions live in the verification notebooks and automated tests; screenshots
+are supplementary.
