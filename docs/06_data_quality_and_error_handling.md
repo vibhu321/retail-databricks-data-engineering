@@ -39,7 +39,8 @@ cleaned order and product.
 ## Error strategy
 - Fail fast for missing required columns or inaccessible paths.
 - Quarantine row-level errors.
-- Log technical exceptions with run ID and dataset.
+- Record run ID, pipeline name, status, and exception class in the audit table without copying raw error text.
+- Re-raise the original exception so Databricks Jobs and callers see the failure.
 - Never log secrets or sensitive values.
 - Retry transient errors only.
 - Fail the pipeline if a critical stage fails.

@@ -1,13 +1,17 @@
 # 12. Interview Preparation
 
 ## 90-second project walkthrough
-1. Business problem: fragmented retail data needed trusted analytics.
-2. Architecture: source → Bronze → Silver → Gold.
-3. Ingestion: full/incremental strategy.
-4. Transformations: validation, deduplication and SCD2.
-5. Reliability: audit, quarantine, reruns and failure handling.
-6. Analytics: Gold metrics and reconciliation.
-7. Trade-offs: Free Edition constraints and optional Azure extension.
+> I built a synthetic retail lakehouse in Databricks using PySpark, Delta Lake and SQL.
+> Five source datasets land in append-oriented Bronze tables with run and source metadata.
+> Silver normalizes and validates the data, quarantines invalid records with rejection
+> reasons, and uses overlap-window Delta MERGE processing with persisted watermarks.
+> Customer history uses SCD Type 2, including deterministic handling of same-timestamp
+> corrections and older events. Gold publishes daily sales, customer, and product metrics,
+> keeping currencies separate. I verified the Silver/quarantine counts, replay stability,
+> watermarks, and exact Gold-to-Silver reconciliation in Databricks. Run auditing and
+> repeatable CI tests are included. The sample is intentionally tiny, so I did not claim
+> performance gains or production scale. ADLS/ADF deployment remains a documented extension,
+> not an implemented Azure deployment.
 
 ## Questions to prepare
 ### Architecture
@@ -49,3 +53,9 @@
 Definition → why it matters → how this project uses it → trade-off/failure scenario.
 
 Only describe implementation details you can demonstrate in the repository.
+
+## Resume bullets supported by the repository
+- Built a Databricks Medallion pipeline for five synthetic retail sources using PySpark and Delta Lake, with Bronze traceability, Silver validation/quarantine, and three Gold aggregates.
+- Implemented overlap-window incremental MERGE, persisted watermarks, customer SCD Type 2 history, replay checks, and run-level audit records.
+- Verified exact Silver/quarantine counts and zero-row-difference Gold reconciliation in Databricks; added automated Delta and SQL-example tests in CI.
+- Documented ADLS Gen2, ADF, and Azure DevOps integration as an optional design; do not describe it as a deployed Azure solution.

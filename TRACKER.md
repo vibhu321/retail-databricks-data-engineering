@@ -6,29 +6,30 @@
 
 ## Current project status
 
-- Current phase: Phase 4 SQL validation and Phase 5 testing/operations
+- Current phase: Phase 4 SQL CI validation and Phase 5 testing/operations
 - Completed: Environment verification, synthetic data, Bronze ingestion, Phase 2–4 implementation, and Databricks validation of Silver, quarantine, incremental replay, customer SCD2, and Gold reconciliation
-- Pending: Execute the standalone Gold SQL examples, run the local test suite when Java is available, and continue Phase 5 operations work
+- Pending: First GitHub Actions test run; standalone Gold SQL has a repeatable Spark execution test, but has not been run in the Databricks SQL editor
 - Platform: Databricks Free Edition
 - Spark version: 4.2.0
 - Catalog: workspace
 - Schema: retail_lakehouse
+- Local validation policy: Do not install Java locally; GitHub Actions provisions Java 17 for the PySpark/Delta suite
 
 ## Overall phases
 
 - [x] Phase 0 — Requirements and setup
-- [ ] Phase 1 — Source data and Bronze
+- [ ] Phase 1 — Source data and Bronze (Databricks ingestion verified; automated replay test awaits CI)
 - [x] Phase 2 — Silver transformations and data quality
 - [x] Phase 3 — Incremental processing and SCD Type 2
-- [ ] Phase 4 — Gold analytics
-- [ ] Phase 5 — Testing, optimization and operations
-- [ ] Phase 6 — Optional Azure integration and CI/CD
-- [ ] Phase 7 — GitHub and resume packaging
+- [ ] Phase 4 — Gold analytics (metrics reconciled; SQL CI test added)
+- [ ] Phase 5 — Testing, optimization and operations (audit and CI changes await first CI run)
+- [x] Phase 6 — Optional Azure integration and CI/CD design documented; no Azure deployment claimed
+- [ ] Phase 7 — GitHub and resume packaging (initial implementation pushed; CI and final evidence pending)
 
-**Current phase:** Phase 4 SQL validation and Phase 5
+**Current phase:** Phase 4 SQL CI validation and Phase 5
 **Last updated:** 2026-12-30  
-**Current blocker:** None recorded  
-**Next task:** Execute the standalone Gold SQL examples; then resume Phase 5 tests and operations checks.
+**Current blocker:** Azure deployment requires an authorized Azure subscription/workspace; this optional extension is documentation-only. Databricks SQL Editor execution remains pending.
+**Next task:** Push the audit/CI milestone and inspect the first GitHub Actions run.
 
 ## Detailed task tracker
 
@@ -61,19 +62,19 @@
 | P4-02 | Build product metrics          | Product metrics use order-line detail            | Done        |
 | P4-03 | Build customer metrics         | Repeat and lifetime metrics verified             | Done        |
 | P4-04 | Add SQL analytics              | Business questions answered by SQL               | In progress |
-| P5-01 | Add transformation tests       | Positive and negative tests pass                 | Not started |
+| P5-01 | Add transformation tests       | Positive and negative tests pass                 | In progress |
 | P5-02 | Add reconciliation checks      | Counts and totals compared                       | Done        |
-| P5-03 | Add audit logging              | Run status, counts and timestamps captured       | Not started |
-| P5-04 | Add failure handling           | Errors logged and surfaced                       | Not started |
-| P5-05 | Inspect Spark plans            | Join and aggregation choices explained           | Not started |
-| P5-06 | Evaluate file layout           | Optimization decisions supported by measurements | Not started |
-| P6-01 | Document ADLS Gen2 integration | Storage layout and access method documented      | Not started |
-| P6-02 | Document ADF orchestration     | Parameters and dependencies documented           | Not started |
-| P6-03 | Document Azure DevOps CI/CD    | Validation and deployment flow documented        | Not started |
-| P7-01 | Add architecture diagram       | Diagram committed and readable                   | Not started |
-| P7-02 | Add execution evidence         | Screenshots and test outputs safely committed    | Not started |
-| P7-03 | Write resume bullets           | Every claim backed by implementation             | Not started |
-| P7-04 | Practice project walkthrough   | Can explain design and trade-offs                | Not started |
+| P5-03 | Add audit logging              | Run status, counts and timestamps captured       | In progress |
+| P5-04 | Add failure handling           | Errors recorded safely and original exceptions surfaced | In progress |
+| P5-05 | Inspect Spark plans            | Join and aggregation choices explained           | In progress |
+| P5-06 | Evaluate file layout           | Small-table decision documented; no premature optimization | Done |
+| P6-01 | Document ADLS Gen2 integration | Storage layout and access method documented      | Done        |
+| P6-02 | Document ADF orchestration     | Parameters and dependencies documented           | Done        |
+| P6-03 | Document Azure DevOps CI/CD    | Validation and gated deployment flow documented | Done        |
+| P7-01 | Add architecture diagram       | Mermaid diagram committed and readable           | Done        |
+| P7-02 | Add execution evidence         | Databricks results and repeatable tests committed; screenshots supplementary | Done |
+| P7-03 | Write resume bullets           | Every claim backed by implementation             | Done        |
+| P7-04 | Prepare project walkthrough    | Project-specific talk track and trade-offs ready | Done        |
 
 ## Work-session log
 
@@ -86,6 +87,8 @@
 | 2026-12-30 | Phase 2–4 implementation | Added transformations, quarantine, watermark merges, customer SCD2, Gold metrics, notebooks, SQL and tests | Code added; local PySpark execution remains unavailable because Java is not installed. Databricks execution is recorded in the following entry. | Reconcile outputs in Databricks |
 | 2026-12-30 | Phase 2–4 Databricks execution | Ran `02_silver_quality`, `03_incremental_scd2`, and `04_gold_analytics` against the isolated starter tables | All three notebook cells completed successfully. Silver run `ea669ee2-726e-4e17-96e5-50e5d186bbf3`; incremental/SCD2 run `9acb5989-7fc2-4b64-a3e4-7543e22f2cc7`; Gold notebook displayed its build summary and three aggregate tables. Detailed reconciliation is recorded in the following verification entry. | Reconcile outputs |
 | 2026-12-30 | Phase 2–4 Databricks verification | Ran `05_phase24_verification` against isolated Bronze/Silver/Gold tables; repeated incremental processing and tested SCD2 on a controlled customer change | Passed. Silver counts (customers/products/orders/payments/items): 6/6/7/7/7; quarantine: 0/0/1/1/1. O008 had `Negative order_total; Unknown customer_id`; PAY008 and OI008 each had `Unknown order_id`. Customer history: 6 rows, 6 current, no invalid intervals. Controlled SCD2 change produced one expired Delhi version and one current Pune Corrected version; replayed update, same-timestamp correction, and older event behaved as expected. All five committed watermarks equaled their Bronze maxima. Gold reconciled exactly: daily 7 rows, customer 4, product 6; zero missing/extra rows in each. Replay left Silver, quarantine, SCD2, and watermark values unchanged. Databricks replay run `e26be82c-50e8-4d38-a81f-0402006f470d`. | Run standalone Gold SQL examples; continue Phase 5 |
+| 2026-12-30 | GitHub milestone 1 | Committed and pushed verified Bronze–Gold implementation and Databricks evidence | Commit `2c15723` pushed to `origin/main`; GitHub Actions workflow not yet present at that commit. | Add CI, run audit tests and push next milestone |
+| 2026-12-30 | Phase 5–7 implementation | Added Delta audit records, safe failure metadata, SQL execution tests, GitHub Actions and Azure Pipelines validation templates, and portfolio updates | Code and documentation are in progress; first CI run is the required validation. Azure deployment is not provisioned. | Push and inspect CI result |
 
 ## Decisions and blockers
 
@@ -99,8 +102,8 @@
 - [x] Bronze ingestion run and row counts
 - [x] Silver quality summary and quarantine example
 - [x] SCD Type 2 before/after example
-- [ ] Gold SQL results
+- [ ] Gold SQL results in Databricks SQL Editor (Spark SQL CI test added)
 - [x] Rerun/idempotency test
 - [ ] Workflow run evidence, if supported
-- [ ] Architecture diagram and Git commit history
+- [x] Architecture diagram and Git commit history
 - [ ] Databricks environment verification (Spark version and catalog)

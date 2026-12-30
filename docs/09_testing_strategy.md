@@ -20,4 +20,12 @@
 | Same batch rerun | Reprocess same input | No duplicate target rows |
 | Late update | Older update arrives later | Defined policy applied |
 
-Capture test input, expected and actual output, and pass/fail. Screenshots alone are not repeatable tests.
+The repository tests live in `tests/`. Run them with `python -m pytest -q` on Python 3.10
+and Java 17 or newer; `.github/workflows/tests.yml` provisions both on GitHub Actions.
+The suite covers Bronze append replay, Silver validation/quarantine, incremental MERGE,
+SCD2 corrections, Gold calculations, audit success/failure, and execution of the standalone
+Gold SQL examples against test Delta tables.
+
+The Databricks verification notebook records the observed row counts and reconciliation
+results in `TRACKER.md`. Keep the notebook assertions and automated tests as the repeatable
+evidence; screenshots are supplementary.

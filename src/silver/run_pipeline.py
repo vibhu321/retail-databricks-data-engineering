@@ -6,6 +6,7 @@ import uuid
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
+from src.common.audit import utc_now, write_pipeline_audit
 from src.common.validation import add_record_hash
 from src.silver.clean_customers import transform_customers
 from src.silver.clean_order_items import transform_order_items
@@ -113,7 +114,7 @@ def _write_silver(
     )
 
 
-def run_silver_pipeline(
+def _run_silver_pipeline(
     spark: SparkSession,
     catalog: str,
     schema: str,
@@ -289,5 +290,85 @@ def run_silver_pipeline(
         order_items_watermark,
         order_items_clean,
         order_items_quarantine,
+    )
+    return outputs
+
+
+def run_silver_pipeline(
+    spark: SparkSession,
+    catalog: str,
+    schema: str,
+    *,
+    mode: str = "full",
+    overlap_days: int = 1,
+    run_id: str | None = None,
+) -> list[dict[str, str | int]]:
+    """Run Silver processing and persist success or failure metadata."""
+    _validate_identifier(catalog, "catalog")
+    _validate_identifier(schema, "schema")
+    if mode not in {"full", "incremental"}:
+        raise ValueError("mode must be 'full' or 'incremental'")
+    if overlap_days < 0:
+        raise ValueError("overlap_days cannot be negative")
+
+    pipeline_run_id = run_id or str(uuid.uuid4())
+    started_at = utc_now()
+    audit_table = f"{catalog}.{schema}.pipeline_audit_starter"
+    try:
+        outputs = _run_silver_pipeline(
+            spark,
+            catalog,
+            schema,
+            mode=mode,
+            overlap_days=overlap_days,
+            run_id=pipeline_run_id,
+        )
+    except Exception as error:
+        try:
+            write_pipeline_audit(
+                spark,
+                audit_table,
+                pipeline_name="silver",
+                pipeline_run_id=pipeline_run_id,
+                catalog_name=catalog,
+                schema_name=schema,
+                mode=mode,
+                started_at=started_at,
+                completed_at=utc_now(),
+                status="FAILED",
+                input_rows=0,
+                output_rows=0,
+                error_type=type(error).__name__,
+                error_message="Pipeline failed; inspect the original exception output for details.",
+            )
+        except Exception as audit_error:
+            raise RuntimeError(
+                "Silver processing failed and its failure audit record could not be written "
+                f"({type(audit_error).__name__})."
+            ) from error
+        raise
+
+    output_rows = sum(
+        int(result["silver_rows_processed"])
+        for result in outputs
+    )
+    quarantined_rows = sum(
+        int(result["quarantine_rows_processed"])
+        for result in outputs
+    )
+    write_pipeline_audit(
+        spark,
+        audit_table,
+        pipeline_name="silver",
+        pipeline_run_id=pipeline_run_id,
+        catalog_name=catalog,
+        schema_name=schema,
+        mode=mode,
+        started_at=started_at,
+        completed_at=utc_now(),
+        status="SUCCESS",
+        input_rows=output_rows + quarantined_rows,
+        output_rows=output_rows,
+        quarantined_rows=quarantined_rows,
     )
     return outputs

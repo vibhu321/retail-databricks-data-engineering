@@ -43,8 +43,10 @@ Databricks SQL / Power BI
 4. Run [`notebooks/02_silver_quality.py`](notebooks/02_silver_quality.py) once to initialize typed, deduplicated Silver tables, quarantine outputs, watermarks and the customer SCD2 dimension.
 5. Run [`notebooks/03_incremental_scd2.py`](notebooks/03_incremental_scd2.py) for subsequent overlap-window loads and idempotent Delta MERGE processing.
 6. Run [`notebooks/04_gold_analytics.py`](notebooks/04_gold_analytics.py) to rebuild currency-aware daily sales, customer, and product metrics.
-7. Add tests, audit logging, operational guidance and optional Azure integration.
-8. Update `TRACKER.md` after each work session.
+7. Run [`notebooks/05_phase24_verification.py`](notebooks/05_phase24_verification.py) to check quarantine, SCD2, watermarks, replay stability and Gold reconciliation.
+8. Run the four examples in [`sql/gold_metrics.sql`](sql/gold_metrics.sql) after the Gold tables exist.
+9. Run `python -m pytest -q` in CI; local PySpark tests require Java 17 or newer. The GitHub Actions workflow provisions Java and Python for you.
+10. Update `TRACKER.md` with verified results; do not treat optional Azure design documents as an Azure deployment.
 
 ## Portfolio definition of done
 - All five sources have documented contracts.
@@ -53,7 +55,7 @@ Databricks SQL / Power BI
 - Incremental reruns do not create duplicate business records.
 - Customer history is maintained with SCD Type 2.
 - Gold metrics reconcile with Silver.
-- Tests, architecture, screenshots and run instructions are committed.
+- Automated tests, architecture, verified execution results and run instructions are committed.
 - Tracker reflects actual completion.
 
 ## Important

@@ -16,5 +16,19 @@ Depending on runtime support, evaluate `OPTIMIZE`, data skipping, clustering, `V
 ## Operational metrics
 Pipeline duration, input/output counts, inserted/updated/rejected counts, data freshness, failed runs and reconciliation status.
 
+The Silver and Gold orchestrators append one row per run to
+`<catalog>.<schema>.pipeline_audit_starter`. It records the run ID, pipeline, mode,
+start/end timestamps, status, processed row counts, quarantine count, and failure type.
+Raw exception messages are not persisted; the original exception remains visible to the
+caller so logs do not accidentally retain credentials or sensitive source values.
+
 ## Scheduling
 Use Databricks Jobs/Workflows if available. Define Bronze → Silver → Gold dependencies, retry policy and notifications where supported.
+
+## Current sample-size decisions
+The verified starter dataset has only single-digit row counts per source and output table.
+No partitioning, `OPTIMIZE`, clustering, or broadcast hint is applied: those choices would
+add overhead or encode assumptions unsupported by this sample. Revisit after measuring
+representative production-sized data. The product metric joins order items to orders and
+products; daily and customer metrics aggregate validated order headers, keeping currencies
+separate rather than combining unlike amounts.

@@ -17,7 +17,9 @@ Set `source_file` from the input path supplied to the reader; Unity Catalog does
 Spark's `input_file_name()` expression.
 
 ## Run audit fields
-Run ID, dataset, start/end timestamps, input/output counts, status and error message.
+Pipeline run ID, pipeline name, mode, start/end timestamps, processed input/output and
+quarantine counts, status, and exception type. Raw exception text is deliberately excluded
+from the audit table; the original exception is still raised to the notebook/job caller.
 
 ## Full versus incremental
 Full load reads the full snapshot and rebuilds/replaces a target in a controlled manner. Incremental load reads new or changed records using a reliable source watermark and merges by stable business key.
